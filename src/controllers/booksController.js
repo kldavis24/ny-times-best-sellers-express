@@ -1,12 +1,5 @@
-const ExternalClient = require('../services/external/books/ExternalClient');
-const BookService = require('../services/external/books/BookService');
-const serviceConfig = require('../config/services');
-
-const apiClient = new ExternalClient(serviceConfig.bookApi);
-const bookService = new BookService(apiClient);
-
-class BookController {
-    async getBooks(req, res, next) {
+const createBookHandlers = (bookService) => ({
+    getBooks: async (req, res, next) => {
         try {
             const books = await bookService.getBooks();
 
@@ -14,9 +7,9 @@ class BookController {
         } catch (error) {
             next(error);
         }
-    }
+    },
 
-    async getLists(req, res, next) {
+    getLists: async (req, res, next) => {
         try {
             const lists = await bookService.getLists();
 
@@ -24,9 +17,9 @@ class BookController {
         } catch (error) {
             next(error);
         }
-    }
+    },
 
-    async getBooksByList(req, res, next) {
+    getBooksByList: async (req, res, next) => {
         try {
             const books = await bookService.getBooksByListName(req.params.listName);
 
@@ -34,13 +27,12 @@ class BookController {
         } catch (error) {
             next(error);
         }
-    }
+    },
 
-    async getBooksByListAndDate(req, res, next) {
+    getBooksByListAndDate: async (req, res, next) => {
         try {
-            const { date } = req.validatedParams;
-
-            const { listName } = req.params;
+            const date = req.validatedParams?.date;
+            const listName = req.params.listName;
 
             const books = await bookService.getBooksByListAndDate(listName, date);
 
@@ -48,7 +40,7 @@ class BookController {
         } catch (error) {
             next(error);
         }
-    }
-}
+    },
+});
 
-module.exports = BookController;
+module.exports = { createBookHandlers };
