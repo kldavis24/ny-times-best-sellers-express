@@ -35,13 +35,31 @@ class ExternalClient {
         );
     }
 
+    _validateResponse(response) {
+        if (!response) {
+            throw new Error('No response received');
+        }
+
+        if (response.status < 200 || response.status >= 300) {
+            throw new Error(`Unexpected status code: ${response.status}`);
+        }
+
+        if (!response.results) {
+            throw new Error('Response missing results payload');
+        }
+    }
+
     async get(url, params = {}) {
-        return this.client.get(url, {
+        const response = await this.client.get(url, {
             params: {
                 ...params,
                 'api-key': this.apiKey,
             },
         });
+
+        this._validateResponse(response);
+
+        return response;
     }
 }
 
